@@ -1,0 +1,12 @@
+[Unit]
+Description=eth0 JL2101 PHY retry + DHCP (warm-up workaround)
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'sleep 10 && ip link set eth0 up && sleep 3 && (cat /sys/class/net/eth0/carrier | grep -q 1 || { ip link set eth0 down && sleep 2 && ip link set eth0 up && sleep 5; }) && (ip -4 -br addr show eth0 | grep -q 192 || timeout 20 dhclient -1 eth0 >/dev/null 2>&1)'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
